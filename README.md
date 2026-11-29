@@ -1,36 +1,10 @@
-# Rubik's Cube Solver
+# rubiks-cube-solver-01
 
-[![rubiks-cube-solver-01-run-20261129](https://make.fun/badge/rubiks-cube-solver-01-run-20261129.svg)](https://make.fun/bounty/rubiks-cube-solver-01-run-20261129)
-[![rank](https://make.fun/badge/rubiks-cube-solver-01-run-20261129/Hunter-donot/rubiks-cube-solver-01/rank.svg)](https://make.fun/bounty/rubiks-cube-solver-01-run-20261129)
-[![reward](https://make.fun/badge/rubiks-cube-solver-01-run-20261129/Hunter-donot/rubiks-cube-solver-01/reward.svg)](https://make.fun/bounty/rubiks-cube-solver-01-run-20261129)
+[![make.fun · rubiks-cube-solver-01-run-20261129](https://make.fun/badge/rubiks-cube-solver-01-run-20261129.svg)](https://make.fun/bounty/rubiks-cube-solver-01-run-20261129?utm_source=github&utm_medium=readme&utm_campaign=rubiks-cube-solver-01-run-20261129)
+[![rank](https://make.fun/badge/rubiks-cube-solver-01-run-20261129/Hunter-donot/rubiks-cube-solver-01/rank.svg)](https://make.fun/bounty/rubiks-cube-solver-01-run-20261129/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=rubiks-cube-solver-01-run-20261129)
+[![reward](https://make.fun/badge/rubiks-cube-solver-01-run-20261129/Hunter-donot/rubiks-cube-solver-01/reward.svg)](https://make.fun/bounty/rubiks-cube-solver-01-run-20261129?utm_source=github&utm_medium=readme&utm_campaign=rubiks-cube-solver-01-run-20261129)
 
-A fast, deterministic Rubik's Cube solver for the
-[make.fun bounty](https://make.fun/bounty/rubiks-cube-solver-01-run-20261129).
-It reads 10 scrambled cubes and writes a short solution for each, in the
-half-turn metric (U, U2 and U' each count as one move).
-
-## How it works
-
-The solver is a from-scratch two-phase (Kociemba-style) search in a single
-self-contained `main.ts` (Node 22, no dependencies, no network):
-
-- **Phase 1** brings the cube into subgroup H (oriented corners and edges,
-  slice edges in the middle layer), guided by combined pruning tables
-  (twist x flip, twist x slice, flip x slice) built by BFS at startup.
-- **Phase 2** solves inside H with an optimal IDA* search per endpoint,
-  guided by combined tables (corner perm x slice, edge perm x slice).
-- **Many endpoints, three axes:** for each cube the search tries many
-  phase-1 endpoints at several depths, with three choices of the "vertical"
-  axis (U/D, R/L, F/B) via whole-cube conjugation, and keeps the shortest
-  verified total.
-- **Inverse cube:** when the direct result is still long, the inverse cube
-  is solved the same way and inverted back — the two-phase optimum is not
-  symmetric under inversion, so this often finds a shorter total.
-- **Deterministic:** every search limit is a node count, never wall-clock,
-  so two runs produce byte-identical solutions.
-
-On the practice set it scores **740.829** (10/10 solved, 16–20 moves,
-average 18.1) in about 28 seconds, inside the 60-second budget.
+A Rubik's Cube solver that answers a whole set of 10 cubes in one run, in about 35 seconds, averaging 18.0 moves per cube on the practice set (score 745,064). It is a fresh two-phase Kociemba solver, written from scratch: it searches all three axes (U/D, R/L, F/B) and the inverse cube, six orientations in total, sharing one node-counted budget, and keeps the shortest solution it finds. All search budgets are counted in nodes, never in wall-clock time, so two runs produce byte-identical output.
 
 ## Run it
 
@@ -38,10 +12,16 @@ average 18.1) in about 28 seconds, inside the 60-second budget.
 node main.ts
 ```
 
-It reads `/input/<id>/cube.txt` (a 54-letter facelet string) and writes
-`/output/<id>/solution.txt` (moves separated by spaces) for each of the 10
-instances. `MAKEFUN_INPUT_DIR` and `MAKEFUN_OUTPUT_DIR` override the paths.
+Reads `/input/<id>/cube.txt` for each cube (a 54-letter Kociemba facelet string, faces U, R, F, D, L, B) and writes `/output/<id>/solution.txt` with the moves separated by spaces (U, U2, U' each count as one move, half-turn metric). No network, no packages, only Node built-ins. Needs Node 22.
 
-## License
+## How it works
 
-MIT — see [LICENSE](LICENSE).
+- Kociemba coordinates (twist, flip, slice, corner permutation, edge permutations) with pruning tables built at startup by breadth-first search.
+- Phase 1: depth-first search to the G1 subgroup (depth at most 12), with an endpoint cache so each distinct G1 endpoint is completed once.
+- Phase 2: optimal IDA* completion inside G1 for every endpoint found.
+- The same search runs on the cube, its inverse, and both rotated by 90° around the F and R axes, so all three axes are covered; the shortest of the six solutions wins.
+- Deterministic: the same input always gives the same output.
+
+## Bounty
+
+Entered in [rubiks-cube-solver-01-run-20261129](https://make.fun/bounty/rubiks-cube-solver-01-run-20261129) on make.fun.
